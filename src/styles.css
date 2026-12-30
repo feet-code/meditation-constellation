@@ -1,0 +1,308 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: rgba(246, 239, 222, 0.94);
+  background: #050a16;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+body { background: #050a16; }
+button { font: inherit; }
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #050a16;
+}
+
+.cosmic-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('/cosmic-source.webp');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: scale(1.002);
+}
+
+.cosmic-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 7, 17, 0.13) 0%, transparent 24%, transparent 63%, rgba(3, 7, 17, 0.38) 100%);
+}
+
+.constellation-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.constellation-threads line {
+  transition: opacity 900ms ease;
+}
+
+.participant-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 900ms ease;
+}
+
+.participant-star.appearing {
+  animation: star-emerge 1.8s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.participant-star.fading {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.star-halo {
+  opacity: 0.88;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-breathe 7.5s ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+}
+
+.star-core {
+  filter: drop-shadow(0 0 3px rgba(255, 218, 151, 0.9));
+}
+
+.star-center { opacity: 0.96; }
+
+.you-indicator {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  fill: rgba(255, 232, 185, 0.9);
+  paint-order: stroke;
+  stroke: rgba(5, 10, 22, 0.65);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+
+.top-bar {
+  position: absolute;
+  top: max(28px, env(safe-area-inset-top));
+  right: max(34px, env(safe-area-inset-right));
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.live-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.35);
+}
+
+.live-count-number {
+  color: rgba(248, 232, 195, 0.95);
+  font-family: "Iowan Old Style", "Baskerville", Georgia, serif;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-count-label, .duration-label, .timer-state-label {
+  color: rgba(226, 223, 216, 0.64);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.control-deck {
+  position: absolute;
+  z-index: 2;
+  left: max(30px, env(safe-area-inset-left));
+  bottom: max(34px, env(safe-area-inset-bottom));
+  width: min(100% - 32px, 330px);
+  padding: 14px 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid rgba(225, 207, 164, 0.11);
+  border-radius: 18px;
+  background: rgba(4, 9, 20, 0.42);
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.duration-label { margin-top: 1px; }
+
+.duration-picker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.duration-wheel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wheel-viewport {
+  position: relative;
+  width: 48px;
+  height: 176px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  outline: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.wheel-viewport::-webkit-scrollbar { display: none; }
+.wheel-spacer { height: 70px; pointer-events: none; }
+
+.wheel-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(226, 224, 217, 0.31);
+  font-family: "Iowan Old Style", "Baskerville", Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+.wheel-option.selected {
+  color: rgba(255, 235, 197, 0.98);
+  font-size: 24px;
+  text-shadow: 0 0 18px rgba(224, 175, 94, 0.22);
+}
+
+.wheel-option:focus-visible { outline: 1px solid rgba(241, 209, 150, 0.5); border-radius: 6px; }
+.wheel-unit { color: rgba(226, 223, 216, 0.48); font-size: 10px; min-width: 19px; }
+.duration-separator { color: rgba(234, 214, 174, 0.43); font-size: 18px; margin-top: -2px; }
+
+.start-button, .finish-button {
+  min-width: 132px;
+  min-height: 42px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.start-button {
+  color: #211a11;
+  border: 1px solid rgba(255, 229, 178, 0.45);
+  background: linear-gradient(180deg, #e8cd91 0%, #c59c59 100%);
+  box-shadow: 0 5px 20px rgba(180, 136, 67, 0.16);
+}
+
+.start-button:hover:not(:disabled) { background: linear-gradient(180deg, #f1dcae 0%, #d1aa68 100%); transform: translateY(-1px); }
+.start-button:disabled, .finish-button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.control-deck.in-session {
+  bottom: max(42px, env(safe-area-inset-bottom));
+  gap: 13px;
+  padding-top: 17px;
+  padding-bottom: 16px;
+}
+
+.timer-state-label { margin-top: 2px; }
+
+.countdown {
+  color: rgba(255, 240, 211, 0.97);
+  font-family: "Iowan Old Style", "Baskerville", Georgia, serif;
+  font-size: clamp(36px, 5vw, 49px);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  line-height: 1.1;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
+}
+
+.finish-button {
+  color: rgba(255, 235, 196, 0.94);
+  border: 1px solid rgba(225, 195, 139, 0.55);
+  background: rgba(7, 12, 24, 0.52);
+}
+
+.finish-button:hover:not(:disabled) { background: rgba(151, 111, 51, 0.22); border-color: rgba(245, 217, 163, 0.85); }
+
+button:focus-visible { outline: 2px solid rgba(245, 217, 163, 0.8); outline-offset: 3px; }
+.screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@keyframes star-emerge {
+  0% { opacity: 0; transform: scale(0.42); }
+  65% { opacity: 1; transform: scale(1.11); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes star-breathe {
+  0%, 100% { opacity: 0.72; transform: scale(0.94); }
+  50% { opacity: 0.95; transform: scale(1.08); }
+}
+
+@media (max-width: 600px) {
+  .app-shell { min-height: 500px; }
+  .top-bar { top: max(19px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); }
+  .live-count-number { font-size: 27px; }
+  .control-deck { left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); width: min(100% - 24px, 340px); padding: 10px 18px 10px; gap: 8px; transform: translateX(-50%); }
+  .wheel-viewport { height: 150px; }
+  .wheel-spacer { height: 57px; }
+  .wheel-option { height: 36px; }
+  .control-deck.in-session { bottom: max(26px, env(safe-area-inset-bottom)); }
+  .countdown { font-size: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
